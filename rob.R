@@ -201,8 +201,10 @@ controles_base <- c(
 #               excluye solo cuando es la variable dependiente.
 # - Estimación por 2SLS, con tendencia lineal y errores estándar
 #   Newey-West.
-# - Horizonte de 12 trimestres e intervalos de confianza al 90%
-#   (confint = 1.65).
+# - Horizontes de 0 a 12 trimestres e intervalos de confianza al 90%
+#   (confint = 1.65). En lpirfs el primer horizonte es el impacto
+#   (trimestre del shock), así que hor = 13 entrega los horizontes 0 a
+#   12. En las figuras, el eje x se rotula de 0 a 12.
 #
 # La única excepción al estándar son los salarios sectoriales, que solo
 # están disponibles desde 2017 (2 rezagos, horizonte de 4 trimestres y
@@ -240,7 +242,7 @@ z_ci       <- 1.65  # confint (90%)
 dir.create(dir_fig, showWarnings = FALSE)
 
 ylab_el    <- "Elasticity"
-ylab_pp    <- "Base points"
+ylab_pp    <- "Basis points"
 ylab_ppgdp <- "Percentage points of GDP"
 
 # Bases de datos ----------------------------------------------------
@@ -283,59 +285,59 @@ bases <- list(
 spec <- tribble(
   ~grupo,   ~codigo,         ~y,             ~base,      ~excluir, ~lags, ~hor, ~trend, ~ylab,
   # PIB y sectores transable y no transable
-  "gdp",    "total",         "pib_sa",       "dt",       NA,       4,     12,   1,      ylab_el,
-  "gdp",    "mining",        "min_sa",       "dt",       NA,       4,     12,   1,      ylab_el,
-  "gdp",    "nmt",           "t_nc_sa",      "dt",       NA,       4,     12,   1,      ylab_el,
-  "gdp",    "nt",            "nt_sa",        "dt",       NA,       4,     12,   1,      ylab_el,
+  "gdp",    "total",         "pib_sa",       "dt",       NA,       4,     13,   1,      ylab_el,
+  "gdp",    "mining",        "min_sa",       "dt",       NA,       4,     13,   1,      ylab_el,
+  "gdp",    "nmt",           "t_nc_sa",      "dt",       NA,       4,     13,   1,      ylab_el,
+  "gdp",    "nt",            "nt_sa",        "dt",       NA,       4,     13,   1,      ylab_el,
   # Absorción interna
-  "abs",    "total",         "abs_sa",       "dt",       NA,       4,     12,   1,      ylab_el,
-  "abs",    "investment",    "i_sa",         "dt",       "inv",    4,     12,   1,      ylab_el,
-  "abs",    "cons_hh",       "c_h_sa",       "dt",       NA,       4,     12,   1,      ylab_el,
-  "abs",    "cons_gov",      "c_g_sa",       "dt",       "c_g",    4,     12,   1,      ylab_el,
+  "abs",    "total",         "abs_sa",       "dt",       NA,       4,     13,   1,      ylab_el,
+  "abs",    "investment",    "i_sa",         "dt",       "inv",    4,     13,   1,      ylab_el,
+  "abs",    "cons_hh",       "c_h_sa",       "dt",       NA,       4,     13,   1,      ylab_el,
+  "abs",    "cons_gov",      "c_g_sa",       "dt",       "c_g",    4,     13,   1,      ylab_el,
   # PIB sectoriales (minería está en el grupo gdp)
-  "sec",    "agriculture",   "agro_sa",      "dt",       NA,       4,     12,   1,      ylab_el,
-  "sec",    "fishing",       "pesca_sa",     "dt",       NA,       4,     12,   1,      ylab_el,
-  "sec",    "manufacturing", "manuf_sa",     "dt",       NA,       4,     12,   1,      ylab_el,
-  "sec",    "utilities",     "ut_sa",        "dt",       NA,       4,     12,   1,      ylab_el,
-  "sec",    "construction",  "cons_sa",      "dt",       NA,       4,     12,   1,      ylab_el,
-  "sec",    "commerce",      "com_sa",       "dt",       NA,       4,     12,   1,      ylab_el,
-  "sec",    "transport",     "trans_sa",     "dt",       NA,       4,     12,   1,      ylab_el,
-  "sec",    "fin_serv",      "serv_f_sa",    "dt",       NA,       4,     12,   1,      ylab_el,
-  "sec",    "comm_serv",     "serv_com_sa",  "dt",       NA,       4,     12,   1,      ylab_el,
-  "sec",    "housing_serv",  "serv_viv_sa",  "dt",       NA,       4,     12,   1,      ylab_el,
-  "sec",    "personal_serv", "serv_p_sa",    "dt",       NA,       4,     12,   1,      ylab_el,
+  "sec",    "agriculture",   "agro_sa",      "dt",       NA,       4,     13,   1,      ylab_el,
+  "sec",    "fishing",       "pesca_sa",     "dt",       NA,       4,     13,   1,      ylab_el,
+  "sec",    "manufacturing", "manuf_sa",     "dt",       NA,       4,     13,   1,      ylab_el,
+  "sec",    "utilities",     "ut_sa",        "dt",       NA,       4,     13,   1,      ylab_el,
+  "sec",    "construction",  "cons_sa",      "dt",       NA,       4,     13,   1,      ylab_el,
+  "sec",    "commerce",      "com_sa",       "dt",       NA,       4,     13,   1,      ylab_el,
+  "sec",    "transport",     "trans_sa",     "dt",       NA,       4,     13,   1,      ylab_el,
+  "sec",    "fin_serv",      "serv_f_sa",    "dt",       NA,       4,     13,   1,      ylab_el,
+  "sec",    "comm_serv",     "serv_com_sa",  "dt",       NA,       4,     13,   1,      ylab_el,
+  "sec",    "housing_serv",  "serv_viv_sa",  "dt",       NA,       4,     13,   1,      ylab_el,
+  "sec",    "personal_serv", "serv_p_sa",    "dt",       NA,       4,     13,   1,      ylab_el,
   # Exportaciones e importaciones
-  "trade",  "exp_total",     "exp_tot_sa",   "dt",       NA,       4,     12,   1,      ylab_el,
-  "trade",  "imports",       "imp_sa",       "dt",       NA,       4,     12,   1,      ylab_el,
+  "trade",  "exp_total",     "exp_tot_sa",   "dt",       NA,       4,     13,   1,      ylab_el,
+  "trade",  "imports",       "imp_sa",       "dt",       NA,       4,     13,   1,      ylab_el,
   # Precios
-  "prices", "rer",           "tcr_sa",       "dt",       "tcr",    4,     12,   1,      ylab_el,
-  "prices", "ner",           "usd_sa",       "dt",       NA,       4,     12,   1,      ylab_el,
-  "prices", "cpi",           "ipc_sa",       "dt",       NA,       4,     12,   1,      ylab_el,
+  "prices", "rer",           "tcr_sa",       "dt",       "tcr",    4,     13,   1,      ylab_el,
+  "prices", "ner",           "usd_sa",       "dt",       NA,       4,     13,   1,      ylab_el,
+  "prices", "cpi",           "ipc_sa",       "dt",       NA,       4,     13,   1,      ylab_el,
   # Mercado laboral
-  "labor",  "emp",           "ocup_sa",      "dt",       NA,       4,     12,   1,      ylab_el,
-  "labor",  "emp_mining",    "ocup_min_sa",  "dt",       NA,       4,     12,   1,      ylab_el,
-  "labor",  "emp_nmt",       "ocup_t_nm_sa", "dt",       NA,       4,     12,   1,      ylab_el,
-  "labor",  "emp_nt",        "ocup_nt_sa",   "dt",       NA,       4,     12,   1,      ylab_el,
-  "labor",  "wage",          "irr_sa",       "dt",       NA,       4,     12,   1,      ylab_el,
+  "labor",  "emp",           "ocup_sa",      "dt",       NA,       4,     13,   1,      ylab_el,
+  "labor",  "emp_mining",    "ocup_min_sa",  "dt",       NA,       4,     13,   1,      ylab_el,
+  "labor",  "emp_nmt",       "ocup_t_nm_sa", "dt",       NA,       4,     13,   1,      ylab_el,
+  "labor",  "emp_nt",        "ocup_nt_sa",   "dt",       NA,       4,     13,   1,      ylab_el,
+  "labor",  "wage",          "irr_sa",       "dt",       NA,       4,     13,   1,      ylab_el,
   "labor",  "wage_mining",   "wage_min",     "salarios", NA,       2,     4,    0,      ylab_el,
   "labor",  "wage_nmt",      "wage_tnm",     "salarios", NA,       2,     4,    0,      ylab_el,
   "labor",  "wage_nt",       "wage_nt",      "salarios", NA,       2,     4,    0,      ylab_el,
   # Balanza de pagos (% del PIB)
-  "bop",    "ca",            "cc_sa",        "dt",       NA,       4,     12,   1,      ylab_ppgdp,
-  "bop",    "tb",            "bc_sa",        "dt",       NA,       4,     12,   1,      ylab_ppgdp,
-  "bop",    "fa",            "cf_sa",        "dt",       NA,       4,     12,   1,      ylab_ppgdp,
+  "bop",    "ca",            "cc_sa",        "dt",       NA,       4,     13,   1,      ylab_ppgdp,
+  "bop",    "tb",            "bc_sa",        "dt",       NA,       4,     13,   1,      ylab_ppgdp,
+  "bop",    "fa",            "cf_sa",        "dt",       NA,       4,     13,   1,      ylab_ppgdp,
   # Agregados monetarios
-  "money",  "m1",            "m1_sa",        "dt",       NA,       4,     12,   1,      ylab_el,
-  "money",  "m2",            "m2_sa",        "dt",       NA,       4,     12,   1,      ylab_el,
-  "money",  "m3",            "m3_sa",        "dt",       NA,       4,     12,   1,      ylab_el,
+  "money",  "m1",            "m1_sa",        "dt",       NA,       4,     13,   1,      ylab_el,
+  "money",  "m2",            "m2_sa",        "dt",       NA,       4,     13,   1,      ylab_el,
+  "money",  "m3",            "m3_sa",        "dt",       NA,       4,     13,   1,      ylab_el,
   # Tasas de interés
-  "rates",  "mpr",           "tpm_sa",       "dt",       NA,       4,     12,   1,      ylab_pp,
-  "rates",  "spread",        "spread",       "spread",   NA,       4,     12,   1,      ylab_pp,
-  "rates",  "btu10",         "btu",          "btu",      NA,       4,     12,   1,      ylab_pp,
-  "rates",  "onshore",       "onshore",      "onshore",  NA,       4,     12,   1,      ylab_pp,
+  "rates",  "mpr",           "tpm_sa",       "dt",       NA,       4,     13,   1,      ylab_pp,
+  "rates",  "spread",        "spread",       "spread",   NA,       4,     13,   1,      ylab_pp,
+  "rates",  "btu10",         "btu",          "btu",      NA,       4,     13,   1,      ylab_pp,
+  "rates",  "onshore",       "onshore",      "onshore",  NA,       4,     13,   1,      ylab_pp,
   # Otros
-  "other",  "ipsa",          "ipsa_sa",      "dt",       NA,       4,     12,   1,      ylab_el,
-  "other",  "house_prices",  "ipv_sa",       "dt",       NA,       4,     12,   1,      ylab_el
+  "other",  "ipsa",          "ipsa_sa",      "dt",       NA,       4,     13,   1,      ylab_el,
+  "other",  "house_prices",  "ipv_sa",       "dt",       NA,       4,     13,   1,      ylab_el
 ) %>%
   mutate(id = paste(grupo, codigo, sep = "_"))
 
@@ -380,7 +382,12 @@ guardar_png <- function(g, nombre) {
 
 # Archivo: <prefijo>ivlp_irf_<id><sufijo>.png
 graficar_irf <- function(modelo, ylab, id, prefijo = "", sufijo = "") {
+  # lpirfs dibuja el impacto en x = 1; se rotula como horizonte 0
+  hor <- modelo$specs$hor
   g <- plot_lin(modelo)[[1]] +
+    scale_x_continuous(expand = c(0, 0),
+                       breaks = seq(1, hor, by = 3),
+                       labels = function(x) x - 1) +
     labs(x = "Quarters after shock", y = ylab, title = "") +
     tema_irf
   guardar_png(g, paste0(prefijo, "ivlp_irf_", id, sufijo))
@@ -429,7 +436,7 @@ spec_gdp <- filter(spec, grupo == "gdp")
 #   muestra de ese horizonte (se pierden las últimas h observaciones).
 # - ivDiag::tF() usa valores críticos al 5%, así que los intervalos tF
 #   son del 95%.
-# - Con hor = 12, lp_lin_iv entrega h = 0, ..., 11.
+# - Con hor = 13, lp_lin_iv entrega h = 0, ..., 12.
 #
 # Chequeo: el F en h = 0 debe coincidir con la tabla de primera etapa
 # del Anexo. Si no coincide, ajusta nw_lag_fs().
@@ -508,6 +515,7 @@ graficar_tf <- function(detalle, spec_sub, sufijo = "_tf") {
       geom_line(aes(y = coef), linewidth = 0.8) +
       scale_fill_manual(values = c("tF 95%" = "grey85", "Standard 90%" = "grey60"),
                         breaks = c("Standard 90%", "tF 95%"), name = NULL) +
+      scale_x_continuous(expand = c(0, 0), breaks = seq(0, max(d$h), by = 3)) +
       labs(x = "Quarters after shock", y = s$ylab) +
       tema_irf +
       theme(legend.position = "bottom", legend.text = element_text(size = tam_texto))
@@ -649,3 +657,4 @@ for (k in seq_len(nrow(spec_gdp))) {
   graficar_irf(mod, s$ylab, s$id, prefijo = "rob_", sufijo = "_minctrl")
   resultados_minctrl[[s$id]] <- mod
 }
+
